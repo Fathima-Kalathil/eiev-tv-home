@@ -56,8 +56,8 @@ export default function Home() {
             <button key={c.name} className={i === channel ? 'on' : ''} onClick={() => setChannel(i)}>
               <img src={`/channel-logos/${c.logo}.png`} alt="" />{c.name}</button>)}</div>
         </div>
-        <aside><h3>EIEV TV News</h3>{data.videos.slice(0, 4).map(v =>
-          <a key={v.title} className="item" href="#tv"><i className="thumb" /><span>{v.title}<small>{v.length}</small></span></a>)}</aside>
+        <aside><h3>EIEV TV News</h3>{data.videos.slice(0, 4).map((v, i) =>
+          <a key={v.title} className="item" href="#tv"><img className="thumb" src={`/thumbs/v${i}.jpg`} alt="" /><span>{v.title}<small>{v.length}</small></span></a>)}</aside>
       </section>
 
       <section id="events"><h2>Events Calendar</h2>
@@ -75,12 +75,12 @@ export default function Home() {
 
       <section id="tv"><h2>EIEV TV</h2><div className="tv">
         <div>{data.videos.map((v, i) => <button key={v.title} className={`item ${i === video ? 'sel' : ''}`} onClick={() => setVideo(i)}>
-          <i className="thumb" /><span>{v.title}<small>{v.length}</small></span></button>)}</div>
-        <div className="screen card"><Icon n="play" /><p>Now playing: {data.videos[video].title}</p></div>
+          <img className="thumb" src={`/thumbs/v${i}.jpg`} alt="" /><span>{v.title}<small>{v.length}</small></span></button>)}</div>
+        <div className="screen card poster" style={{ backgroundImage: `linear-gradient(#0006,#0006),url(/thumbs/v${video}.jpg)` }}><Icon n="play" /><p>Now playing: {data.videos[video].title}</p></div>
       </div></section>
 
-      <section id="news"><h2>News</h2><div className="news">{data.news.map(n =>
-        <article key={n}><i className="thumb" /><small>NEWS</small><h4>{n}</h4></article>)}</div></section>
+      <section id="news"><h2>News</h2><div className="news">{data.news.map((n, i) =>
+        <article key={n}><img className="thumb" src={`/thumbs/n${i}.jpg`} alt="" /><small>NEWS</small><h4>{n}</h4></article>)}</div></section>
 
       <section><h2>Our Partners</h2><div className="partners">{data.partners.map(p =>
         <img key={p} src={`/partner-logos/${p}.png`} alt={p.replaceAll('-', ' ')} />)}</div></section>
