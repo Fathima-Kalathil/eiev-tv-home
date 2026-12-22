@@ -44,3 +44,5 @@ footer form{display:flex;flex-wrap:wrap;align-content:flex-start;column-gap:8px}
 footer form h4,footer form p{width:100%}
 footer form input{flex:1;min-width:0;margin:10px 0 0}
 footer form button{margin-top:10px}
+footer form label{width:100%;margin-top:14px;font-size:11px;letter-spacing:2px;color:#8d97ae;font-weight:700}
+nav .icon,footer .icon{width:13px;height:13px;margin:0;margin-inline-start:6px;vertical-align:-1px}
