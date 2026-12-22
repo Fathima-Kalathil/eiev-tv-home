@@ -33,6 +33,7 @@ export default function Home() {
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ email: new FormData(e.target).get('email') }) });
       setMsg(r.ok ? 'Thanks, you are subscribed.' : 'Could not subscribe. Check the email.');
+      if (r.ok) e.target.reset();
     } catch { setMsg('Service unavailable.'); }
   }
 
