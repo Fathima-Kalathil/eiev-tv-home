@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import local from './data.json';
 const API = process.env.NEXT_PUBLIC_API_URL;
 const SPORTS = ['Endurance', 'Jumping', 'Flat Racing', 'Camel Racing'];
-const AR = { Home:'الرئيسية', Endurance:'القدرة', Jumping:'قفز الحواجز', 'Flat Racing':'سباقات السرعة', 'Camel Racing':'سباقات الهجن', 'EIEV TV':'تلفزيون EIEV', News:'الأخبار', Contact:'اتصل بنا', 'WATCH LIVE':'شاهد البث المباشر', 'OFF AIR':'خارج البث', 'MY TIME':'توقيتي', 'THE DIGITAL HOME OF EQUESTRIAN SPORTS':'الموطن الرقمي لرياضات الفروسية', 'EIEV TV News':'أخبار EIEV', 'Events Calendar':'روزنامة السباقات', '2026 / 27 SEASON':'موسم 2026 / 27', upcoming:'القادمة', passed:'السابقة', 'RIDERS CLIPS':'مقاطع الفرسان', COUNTRY:'الدولة', 'All countries':'كل الدول', ROUND:'الجولة', RACE:'السباق', DATE:'التاريخ', CATEGORY:'الفئة', STATUS:'الحالة', 'NEXT RACE':'السباق التالي', UPCOMING:'قادم', PASSED:'انتهى', 'No races listed.':'لا توجد سباقات.', 'FULL SEASON CALENDAR':'روزنامة الموسم الكاملة', 'WATCH ON':'شاهد على', FEEDS:'قنوات', 'Our Partners':'شركاؤنا', SPORT:'الرياضة', WATCH:'شاهد', 'RACE ALERTS':'تنبيهات السباقات', Join:'اشترك', 'Search races, videos, news':'ابحث في السباقات والفيديو والأخبار', 'No results.':'لا توجد نتائج.', 'ALL EIEV TV NEWS':'كل الأخبار' };
+const AR = { Home:'الرئيسية', Endurance:'القدرة', Jumping:'قفز الحواجز', 'Flat Racing':'سباقات السرعة', 'Camel Racing':'سباقات الهجن', 'EIEV TV':'تلفزيون EIEV', News:'الأخبار', Contact:'اتصل بنا', 'WATCH LIVE':'شاهد البث المباشر', 'OFF AIR':'خارج البث', 'MY TIME':'توقيتي', 'THE DIGITAL HOME OF EQUESTRIAN SPORTS':'الموطن الرقمي لرياضات الفروسية', 'EIEV TV News':'أخبار EIEV', 'Events Calendar':'روزنامة السباقات', '2026 / 27 SEASON':'موسم 2026 / 27', upcoming:'القادمة', passed:'السابقة', 'RIDERS CLIPS':'مقاطع الفرسان', COUNTRY:'الدولة', 'All countries':'كل الدول', ROUND:'الجولة', RACE:'السباق', DATE:'التاريخ', CATEGORY:'الفئة', STATUS:'الحالة', 'NEXT RACE':'السباق التالي', UPCOMING:'قادم', PASSED:'انتهى', 'No races listed.':'لا توجد سباقات.', 'FULL SEASON CALENDAR':'روزنامة الموسم الكاملة', 'WATCH ON':'شاهد على', FEEDS:'قنوات', 'Our Partners':'شركاؤنا', SPORT:'الرياضة', WATCH:'شاهد', 'RACE ALERTS':'تنبيهات السباقات', Join:'اشترك', 'EMAIL ADDRESS':'البريد الإلكتروني', 'Start lists, live links and results, the morning of every ride.':'قوائم الانطلاق وروابط البث والنتائج، صباح كل سباق.', 'Search races, videos, news':'ابحث في السباقات والفيديو والأخبار', 'No results.':'لا توجد نتائج.', 'ALL EIEV TV NEWS':'كل الأخبار' };
 const CODES = { Bahrain:'BRN', Qatar:'QAT', Kuwait:'KUW' };
 const Icon = ({ n }) => <img className="icon" src={`/icons/white/${n}.svg`} alt={n} />;
 
@@ -56,7 +56,7 @@ export default function Home() {
       <img src="/logos/logo-eievtv.png" alt="EIEV.TV" width="160" />
       <nav className={menu ? 'open' : ''}>{['Home', ...SPORTS, 'EQUINFC', 'EQUIN.C', 'EIEV TV', 'News', 'Contact'].map(x =>
         <a key={x} href={x === 'News' ? '#news' : x === 'EIEV TV' ? '#tv' : x === 'Contact' ? '#footer' : x === 'Home' ? '#' : '#events'}
-          onClick={() => { if (SPORTS.includes(x)) setSport(x); setMenu(false); }}>{t(x)}</a>)}</nav>
+          onClick={() => { if (SPORTS.includes(x)) setSport(x); setMenu(false); }}>{t(x)}{x === 'EIEV TV' && <Icon n="external" />}</a>)}</nav>
       <div className="actions"><button onClick={() => setAr(!ar)}>{ar ? 'English' : 'العربية'}</button>
       <button onClick={() => { setSearch(!search); setQ(''); }} aria-label="Search"><Icon n="search" /></button>
       <a className="live" href="#live">● {t('WATCH LIVE')}</a></div>
@@ -108,9 +108,9 @@ export default function Home() {
     <footer id="footer" className="wrap">
       <div><img src="/logos/logo-eievtv.png" alt="EIEV.TV" width="160" /><p>The digital home of equestrian sports — live racing, results and storytelling from the Emirates and beyond.</p></div>
       <div><h4>{t('SPORT')}</h4>{SPORTS.map(s => <p key={s}>{t(s)}</p>)}</div>
-      <div><h4>{t('WATCH')}</h4>{['EIEV TV','Riders Clips','EQUIN.C'].map(s => <p key={s}>{t(s)}</p>)}</div>
+      <div><h4>{t('WATCH')}</h4>{['EIEV TV','Riders Clips','EQUIN.C'].map(s => <p key={s}>{t(s)}{s === 'EIEV TV' && <Icon n="external" />}</p>)}</div>
       <div><h4>EIEV</h4>{['Contact','About EIEV','Media Accreditation'].map(s => <p key={s}>{t(s)}</p>)}</div>
-      <form onSubmit={join}><h4>{t('RACE ALERTS')}</h4><input name="email" type="email" placeholder="you@example.com" required /><button className="on">{t('Join')}</button><p>{msg}</p></form>
+      <form onSubmit={join}><h4>{t('RACE ALERTS')}</h4><p>{t('Start lists, live links and results, the morning of every ride.')}</p><label htmlFor="email">{t('EMAIL ADDRESS')}</label><input id="email" name="email" type="email" placeholder="you@example.com" required /><button className="on">{t('Join')}</button><p>{msg}</p></form>
     </footer>
   </>);
 }
