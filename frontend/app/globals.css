@@ -54,3 +54,19 @@ body{overflow-x:hidden}
 .band img{height:90px;max-width:100%;object-fit:contain;margin:auto}
 footer{margin-top:0}
 @media(max-width:800px){.band{grid-template-columns:repeat(3,minmax(0,1fr))}.lead{gap:30px}.lead img{height:80px;max-width:40%}}
+nav a.home{color:#fff;border-bottom:3px solid #5b8cda;padding-bottom:6px}
+.live-screen{position:relative}.badges{position:absolute;top:16px;inset-inline-start:16px;display:flex;gap:12px}.badges b{color:#fff}
+.bar,.head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.updating{color:#5fd0a0;font-size:12px;font-weight:700;letter-spacing:2px}
+.item.feature{flex-direction:column}.item.feature .thumb{width:100%;height:auto;aspect-ratio:16/9}.item.feature span{font-size:19px;font-weight:700}
+.head{border-bottom:1px solid #1d2436;padding-bottom:16px;margin-bottom:20px}.head h2{margin:0}.head a{font-weight:700;font-size:13px;letter-spacing:2px}.head.red h2{border-color:#c0343f}
+h5{color:#8d97ae;font-size:12px;letter-spacing:2px;margin-bottom:12px}
+.shot{position:relative;flex:none}.shot em,.poster em{position:absolute;bottom:4px;inset-inline-end:4px;background:#000b;border-radius:4px;padding:2px 6px;font:700 12px system-ui}
+.playing{display:flex;flex-direction:column}.poster{position:relative;flex:1}.poster em{bottom:16px;inset-inline-end:16px}
+.play{background:#c0343f;border-radius:50%;width:96px;height:96px;display:grid;place-items:center}.poster .play .icon{width:40px;height:40px}
+.newsgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px}.newsgrid img{border-radius:10px;object-fit:cover}
+.lead-story img{width:100%;aspect-ratio:4/3}.lead-story p{margin:16px 0 8px;color:#8d97ae}.lead-story h4{font-size:22px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding-bottom:20px}.pair img{width:100%;aspect-ratio:16/9;margin-bottom:10px}
+.small{display:flex;justify-content:space-between;align-items:center;gap:16px;border-top:1px solid #1d2436;padding:16px 0}.small img{width:120px;height:74px;flex:none}
+@media(max-width:800px){.newsgrid,.pair{grid-template-columns:minmax(0,1fr)}.poster{min-height:240px}}
+#live>.card{display:flex;flex-direction:column}#live .screen{flex:1}
