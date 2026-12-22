@@ -40,3 +40,7 @@ h2{border-left:0;border-inline-start:5px solid #5b8cda;padding-left:0;padding-in
 @media(max-width:1500px){header nav{gap:12px;font-size:12px}}
 @media(max-width:1350px){header nav{display:none;position:absolute;top:120px;left:0;right:0;background:#0f1421;padding:20px;flex-direction:column;z-index:2}nav.open{display:flex}.burger{display:block}}
 @media(max-width:800px){.row.head{display:none}header{flex-wrap:wrap}}
+footer form{display:flex;flex-wrap:wrap;align-content:flex-start;column-gap:8px}
+footer form h4,footer form p{width:100%}
+footer form input{flex:1;min-width:0;margin:10px 0 0}
+footer form button{margin-top:10px}
