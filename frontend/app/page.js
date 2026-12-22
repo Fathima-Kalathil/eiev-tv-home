@@ -1,116 +1,56 @@
-'use client';
-import { useEffect, useState } from 'react';
-import local from './data.json';
-const API = process.env.NEXT_PUBLIC_API_URL;
-const SPORTS = ['Endurance', 'Jumping', 'Flat Racing', 'Camel Racing'];
-const AR = { Home:'الرئيسية', Endurance:'القدرة', Jumping:'قفز الحواجز', 'Flat Racing':'سباقات السرعة', 'Camel Racing':'سباقات الهجن', 'EIEV TV':'تلفزيون EIEV', News:'الأخبار', Contact:'اتصل بنا', 'WATCH LIVE':'شاهد البث المباشر', 'OFF AIR':'خارج البث', 'MY TIME':'توقيتي', 'THE DIGITAL HOME OF EQUESTRIAN SPORTS':'الموطن الرقمي لرياضات الفروسية', 'EIEV TV News':'أخبار EIEV', 'Events Calendar':'روزنامة السباقات', '2026 / 27 SEASON':'موسم 2026 / 27', upcoming:'القادمة', passed:'السابقة', 'RIDERS CLIPS':'مقاطع الفرسان', COUNTRY:'الدولة', 'All countries':'كل الدول', ROUND:'الجولة', RACE:'السباق', DATE:'التاريخ', CATEGORY:'الفئة', STATUS:'الحالة', 'NEXT RACE':'السباق التالي', UPCOMING:'قادم', PASSED:'انتهى', 'No races listed.':'لا توجد سباقات.', 'FULL SEASON CALENDAR':'روزنامة الموسم الكاملة', 'WATCH ON':'شاهد على', FEEDS:'قنوات', 'Our Partners':'شركاؤنا', SPORT:'الرياضة', WATCH:'شاهد', 'RACE ALERTS':'تنبيهات السباقات', Join:'اشترك', 'EMAIL ADDRESS':'البريد الإلكتروني', 'Start lists, live links and results, the morning of every ride.':'قوائم الانطلاق وروابط البث والنتائج، صباح كل سباق.', 'Search races, videos, news':'ابحث في السباقات والفيديو والأخبار', 'No results.':'لا توجد نتائج.', 'ALL EIEV TV NEWS':'كل الأخبار' };
-const CODES = { Bahrain:'BRN', Qatar:'QAT', Kuwait:'KUW' };
-const Icon = ({ n }) => <img className="icon" src={`/icons/white/${n}.svg`} alt={n} />;
-
-export default function Home() {
-  const [data, setData] = useState(local);
-  const [menu, setMenu] = useState(false);
-  const [time, setTime] = useState('');
-  const [channel, setChannel] = useState(0);
-  const [sport, setSport] = useState('Endurance');
-  const [status, setStatus] = useState('upcoming');
-  const [country, setCountry] = useState('');
-  const [video, setVideo] = useState(0);
-  const [msg, setMsg] = useState('');
-  const [ar, setAr] = useState(false);
-  const [search, setSearch] = useState(false);
-  const [q, setQ] = useState('');
-  const t = x => (ar && AR[x]) || x;
-  useEffect(() => { document.documentElement.dir = ar ? 'rtl' : 'ltr'; document.documentElement.lang = ar ? 'ar' : 'en'; }, [ar]);
-  useEffect(() => { if (!msg) return; const id = setTimeout(() => setMsg(''), 4000); return () => clearTimeout(id); }, [msg]);
-
-  useEffect(() => {
-    const tick = () => setTime(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
-    tick(); const id = setInterval(tick, 1000);
-    if (API) fetch(`${API}/api/home`).then(r => r.ok ? r.json() : Promise.reject()).then(setData).catch(() => {});
-    return () => clearInterval(id);
-  }, []);
-
-  const bySport = data.events.filter(e => e.sport === sport.toLowerCase());
-  const rows = bySport.filter(e => e.status === status && (!country || e.country === country));
-
-  const hits = q.trim() ? [...data.events.map(e => [e.name + ' · ' + e.country, '#events']), ...data.videos.map(v => [v.title, '#tv']), ...data.news.map(n => [n, '#news'])]
-    .filter(h => h[0].toLowerCase().includes(q.trim().toLowerCase())).slice(0, 8) : [];
-
-  async function join(e) {
-    e.preventDefault();
-    try {
-      const form = e.target;
-      const r = await fetch(`${API}/api/subscribe`, { method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ email: new FormData(e.target).get('email') }) });
-      setMsg(r.ok ? 'Thanks, you are subscribed.' : 'Could not subscribe. Check the email.');
-      if (r.ok) form.reset();
-    } catch { setMsg('Service unavailable.'); }
-  }
-
-  return (<>
-    <div className="top wrap"><span>{t('THE DIGITAL HOME OF EQUESTRIAN SPORTS')}</span>
-      <span>{['instagram','youtube','facebook','tiktok','x'].map(n => <Icon key={n} n={n} />)}</span></div>
-    <header className="wrap">
-      <img src="/logos/logo-eievtv.png" alt="EIEV.TV" width="160" />
-      <nav className={menu ? 'open' : ''}>{['Home', ...SPORTS, 'EQUINFC', 'EQUIN.C', 'EIEV TV', 'News', 'Contact'].map(x =>
-        <a key={x} href={x === 'News' ? '#news' : x === 'EIEV TV' ? '#tv' : x === 'Contact' ? '#footer' : x === 'Home' ? '#' : '#events'}
-          onClick={() => { if (SPORTS.includes(x)) setSport(x); setMenu(false); }}>{t(x)}{x === 'EIEV TV' && <Icon n="external" />}</a>)}</nav>
-      <div className="actions"><button onClick={() => setAr(!ar)}>{ar ? 'English' : 'العربية'}</button>
-      <button onClick={() => { setSearch(!search); setQ(''); }} aria-label="Search"><Icon n="search" /></button>
-      <a className="live" href="#live">● {t('WATCH LIVE')}</a></div>
-      <button className="burger" onClick={() => setMenu(!menu)} aria-label="Menu"><Icon n="menu" /></button>
-    </header>
-    {search && <div className="search wrap"><input autoFocus value={q} onChange={e => setQ(e.target.value)} placeholder={t('Search races, videos, news')} />
-      {hits.map((h, i) => <a key={i} href={h[1]} onClick={() => setSearch(false)}>{h[0]}</a>)}{q.trim() && !hits.length && <p>{t('No results.')}</p>}</div>}
-    <div className="strip wrap"><span className="tag">● {t('OFF AIR')}</span> {t('MY TIME')} <b>{time}</b></div>
-    <main className="wrap">
-      <section id="live" className="split">
-        <div className="card">
-          <div className="screen"><Icon n="play" /><p>Watching: {data.channels[channel].name}<br />The live stream will appear here</p></div>
-          <div className="label"><span>{t('WATCH ON')}</span><span>{data.channels.length} {t('FEEDS')}</span></div>
-          <div className="channels">{data.channels.map((c, i) =>
-            <button key={c.name} className={i === channel ? 'on' : ''} onClick={() => setChannel(i)}>
-              <img src={`/channel-logos/${c.logo}.png`} alt="" />{c.name}</button>)}</div>
-        </div>
-        <aside><h3>{t('EIEV TV News')}</h3>{data.videos.slice(0, 4).map((v, i) =>
-          <a key={v.title} className="item" href="#tv"><img className="thumb" src={`/thumbs/v${i}.jpg`} alt="" /><span>{v.title}<small>{v.length}</small></span></a>)}<a className="all" href="#news">{t('ALL EIEV TV NEWS')} →</a></aside>
-      </section>
-
-      <section id="events"><h2>{t('Events Calendar')}</h2><span className="tag">{t('2026 / 27 SEASON')}</span>
-        <div className="tabs">{SPORTS.map(s => <button key={s} className={s === sport ? 'on' : ''} onClick={() => setSport(s)}>{t(s)}</button>)}</div>
-        <div className="tabs">{['upcoming','passed'].map(s => <button key={s} className={s === status ? 'on' : ''} onClick={() => setStatus(s)}>
-          {t(s)} ({bySport.filter(e => e.status === s).length})</button>)}
-          <a className="clips" href="#tv"><i>▶</i>{t('RIDERS CLIPS')}</a>
-          <label className="country">{t('COUNTRY')}
-          <select aria-label="Country" value={country} onChange={e => setCountry(e.target.value)}>
-            <option value="">{t('All countries')}</option>{[...new Set(data.events.map(e => e.country))].map(c => <option key={c}>{c}</option>)}</select></label></div>
-        <div className="card">{rows.length > 0 && <div className="row head">{['ROUND','','RACE','DATE','CATEGORY','STATUS'].map((h, i) => <span key={i}>{h && t(h)}</span>)}</div>}{rows.length ? rows.map((e, i) =>
-          <div className={`row ${status === 'upcoming' && i === 0 ? 'next' : ''}`} key={e.round}><b>{e.round}</b><img src={`/flags/${e.flag}.svg`} alt={e.country} />
-            <span>{e.name}<small>{e.place === e.country || !CODES[e.country] ? e.country : CODES[e.country] + ' · ' + e.country}{CODES[e.country] ? '' : ' · ' + e.place}</small></span><span>{e.date}</span><span>{e.category}</span>
-            <em className="tag">● {t(status === 'passed' ? 'PASSED' : i === 0 ? 'NEXT RACE' : 'UPCOMING')}</em></div>)
-          : <p className="empty">{t('No races listed.')}</p>}<button className="full" onClick={() => { setCountry(''); setStatus('upcoming'); }}>{t('FULL SEASON CALENDAR')} →</button></div>
-      </section>
-
-      <section id="tv"><h2>{t('EIEV TV')}</h2><div className="tv">
-        <div>{data.videos.map((v, i) => <button key={v.title} className={`item ${i === video ? 'sel' : ''}`} onClick={() => setVideo(i)}>
-          <img className="thumb" src={`/thumbs/v${i}.jpg`} alt="" /><span>{v.title}<small>{v.length}</small></span></button>)}</div>
-        <div className="screen card poster" style={{ backgroundImage: `linear-gradient(#0006,#0006),url(/thumbs/v${video}.jpg)` }}><Icon n="play" /><p>Now playing: {data.videos[video].title}</p></div>
-      </div></section>
-
-      <section id="news"><h2>{t('News')}</h2><div className="news">{data.news.map((n, i) =>
-        <article key={n}><img className="thumb" src={`/thumbs/n${i}.jpg`} alt="" /><small>NEWS</small><h4>{n}</h4></article>)}</div></section>
-
-      <section><h2>{t('Our Partners')}</h2><div className="partners">{data.partners.map(p =>
-        <img key={p} src={`/partner-logos/${p}.png`} alt={p.replaceAll('-', ' ')} />)}</div></section>
-    </main>
-    <footer id="footer" className="wrap">
-      <div><img src="/logos/logo-eievtv.png" alt="EIEV.TV" width="160" /><p>The digital home of equestrian sports — live racing, results and storytelling from the Emirates and beyond.</p></div>
-      <div><h4>{t('SPORT')}</h4>{SPORTS.map(s => <p key={s}>{t(s)}</p>)}</div>
-      <div><h4>{t('WATCH')}</h4>{['EIEV TV','Riders Clips','EQUIN.C'].map(s => <p key={s}>{t(s)}{s === 'EIEV TV' && <Icon n="external" />}</p>)}</div>
-      <div><h4>EIEV</h4>{['Contact','About EIEV','Media Accreditation'].map(s => <p key={s}>{t(s)}</p>)}</div>
-      <form onSubmit={join}><h4>{t('RACE ALERTS')}</h4><p>{t('Start lists, live links and results, the morning of every ride.')}</p><label htmlFor="email">{t('EMAIL ADDRESS')}</label><input id="email" name="email" type="email" placeholder="you@example.com" required /><button className="on">{t('Join')}</button><p>{msg}</p></form>
-    </footer>
-  </>);
-}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+body{background:#07090f;color:#f4f6fb;font:15px system-ui,sans-serif}
+a{color:inherit;text-decoration:none}button,select,input{font:inherit;color:inherit;background:#0f1421;border:1px solid #252d42;border-radius:8px;padding:10px 16px;cursor:pointer}
+.wrap{padding-left:max(20px,calc(50% - 660px));padding-right:max(20px,calc(50% - 660px))}
+.top,header,.strip{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid #1d2436;padding-top:12px;padding-bottom:12px}
+.top{color:#8d97ae;letter-spacing:2px;font-size:12px}.icon{width:18px;height:18px;margin-left:12px}
+nav{display:flex;gap:20px;text-transform:uppercase;font-size:13px;font-weight:600;color:#aab3c8}
+.live{background:#c0343f;padding:12px 20px;border-radius:8px;font-weight:700}.burger{display:none}
+.strip{justify-content:flex-end;color:#8d97ae}.tag{border:1px solid #33405f;border-radius:6px;padding:6px 12px;font-size:12px;font-style:normal;text-align:center;color:#8fb2f0}
+section{padding-top:48px}h2{font-size:30px;text-transform:uppercase;border-left:5px solid #5b8cda;padding-left:16px;margin-bottom:20px}h3{margin-bottom:12px}
+.split,.tv{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:24px}.tv{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+.card{background:#0f1421;border:1px solid #222a3e;border-radius:14px;overflow:hidden}
+.screen{display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center;min-height:380px;text-align:center;color:#8d97ae;padding:20px}.screen .icon{width:64px;height:64px;margin:0}
+.channels{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;padding:14px}.channels img{display:block;height:36px;max-width:100%;margin:0 auto 8px}
+.on{background:#3f6bb0;border-color:#5b8cda}
+.item{display:flex;gap:12px;width:100%;text-align:left;padding:10px;margin-bottom:8px;background:#0f1421;border:1px solid #222a3e;border-radius:10px}.item.sel{border-color:#c0343f}
+small{display:block;color:#8d97ae;margin-top:4px}.thumb{display:block;flex:none;width:90px;height:56px;border-radius:6px;background:linear-gradient(120deg,#4b3a78,#8a7a5c)}
+.tabs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;text-transform:capitalize}.tabs select{margin-left:auto}
+.row{display:grid;grid-template-columns:55px 40px minmax(0,3fr) 1fr 1.4fr 110px;gap:14px;align-items:center;padding:16px;border-bottom:1px solid #222a3e}.row img{width:40px}.row b{color:#5b8cda}.empty{padding:30px}
+.news{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}.news .thumb{width:100%;height:180px;margin-bottom:10px}
+.partners{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:30px;align-items:center}.partners img{max-width:100%;height:90px;object-fit:contain;margin:auto}
+footer{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:30px;margin-top:48px;padding-top:40px;padding-bottom:40px;background:#0d111c;color:#aab3c8}footer p,footer h4{margin-top:10px}footer input{margin:10px 8px 0 0}
+@media(max-width:1100px){header nav{display:none;position:absolute;top:120px;left:0;right:0;background:#0f1421;padding:20px;flex-direction:column;z-index:2}nav.open{display:flex}.burger{display:block}}
+@media(max-width:800px){.split,.tv,.news{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:50px 40px minmax(0,1fr)}.row span:nth-of-type(n+2),.row em{grid-column:3;justify-self:start}.top>span:first-child{display:none}}
+.thumb{object-fit:cover}.poster{background-size:cover;background-position:center;color:#fff}
+#events{display:flex;flex-wrap:wrap;align-items:center;column-gap:16px}
+#events h2{margin-right:auto}
+#events>.tabs~.tabs,#events>.card{width:100%}
+.actions{display:flex;gap:10px;align-items:center}.actions .icon{margin:0}
+.search{padding-top:12px;padding-bottom:12px}.search input{width:100%}.search a,.search p{display:block;padding:8px}
+.label{display:flex;justify-content:space-between;padding:14px 14px 0;color:#8d97ae;font-size:12px;letter-spacing:2px}
+.all,.full{display:block;width:100%;padding:14px;text-align:center;border:1px solid #222a3e;border-radius:10px;color:#8fb2f0}
+.full{border:0;border-radius:0;text-align:start}
+h2{border-left:0;border-inline-start:5px solid #5b8cda;padding-left:0;padding-inline-start:16px}
+.item{text-align:start}
+.clips{display:flex;align-items:center;gap:10px;border:1px solid #252d42;border-radius:8px;padding:6px 16px;font-weight:700;text-transform:uppercase}.clips i{background:#c0343f;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font-style:normal;font-size:11px}
+.country{margin-inline-start:auto;display:flex;align-items:center;gap:10px;color:#8d97ae;font-size:12px;letter-spacing:2px;text-transform:uppercase}.tabs select{margin:0;font-size:15px}
+#events h2{margin-right:0}#events>.tag{margin-inline-end:auto;margin-bottom:20px}
+.row.head{color:#8d97ae;font-size:11px;letter-spacing:2px}.row.next{background:#1a2742;box-shadow:inset 4px 0 #5b8cda}
+@media(max-width:1500px){header nav{gap:12px;font-size:12px}}
+@media(max-width:1350px){header nav{display:none;position:absolute;top:120px;left:0;right:0;background:#0f1421;padding:20px;flex-direction:column;z-index:2}nav.open{display:flex}.burger{display:block}}
+@media(max-width:800px){.row.head{display:none}header{flex-wrap:wrap}}
+footer form{display:flex;flex-wrap:wrap;align-content:flex-start;column-gap:8px}
+footer form h4,footer form p{width:100%}
+footer form input{flex:1;min-width:0;margin:10px 0 0}
+footer form button{margin-top:10px}
+footer form label{width:100%;margin-top:14px;font-size:11px;letter-spacing:2px;color:#8d97ae;font-weight:700}
+nav .icon,footer .icon{width:13px;height:13px;margin:0;margin-inline-start:6px;vertical-align:-1px}
+body{overflow-x:hidden}
+.sponsors h2{border:0;padding-inline-start:0}
+.lead{display:flex;flex-wrap:wrap;justify-content:center;gap:40px 100px;padding:30px 0 56px}
+.lead img{height:110px;max-width:200px;object-fit:contain}
+.band{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:40px 20px;align-items:center;margin-inline:calc(50% - 50vw);padding:44px max(20px,calc(50vw - 660px));background:#0f1421;border-block:1px solid #1d2436}
+.band img{height:90px;max-width:100%;object-fit:contain;margin:auto}
+footer{margin-top:0}
+@media(max-width:800px){.band{grid-template-columns:repeat(3,minmax(0,1fr))}.lead{gap:30px}.lead img{height:80px;max-width:40%}}
